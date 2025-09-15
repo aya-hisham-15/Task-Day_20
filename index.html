@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Socket.IO Private Chat</title>
+</head>
+<body>
+  <h3>Register as user</h3>
+  <input id="username" placeholder="Enter your name">
+  <button id="registerBtn">Register</button>
+
+  <h3>Send Private Message</h3>
+  <input id="toUser" placeholder="Send to (username)">
+  <input id="message" placeholder="Message">
+  <button id="sendBtn">Send</button>
+
+  <h3>Messages</h3>
+  <ul id="messages"></ul>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    // تسجيل المستخدم
+    document.getElementById('registerBtn').addEventListener('click', () => {
+      const username = document.getElementById('username').value;
+      socket.emit('register', username);
+    });
+
+    // إرسال رسالة خاصة
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const to = document.getElementById('toUser').value;
+      const message = document.getElementById('message').value;
+      socket.emit('private message', { to, message });
+    });
+
+    // استقبال رسالة خاصة
+    socket.on('private message', (data) => {
+      const li = document.createElement('li');
+      li.textContent = `From ${data.from}: ${data.message}`;
+      document.getElementById('messages').appendChild(li);
+    });
+
+    // ----------------- الكود القديم (Rooms) -----------------
+    /*
+    let currentRoom = null;
+    const form = document.getElementById('form');
+    const input = document.getElementById('input');
+    const messages = document.getElementById('messages');
+    const roomInput = document.getElementById('roomInput');
+    const joinBtn = document.getElementById('joinBtn');
+    const leaveBtn = document.getElementById('leaveBtn');
+
+    joinBtn.addEventListener('click', () => {
+      if (roomInput.value) {
+        currentRoom = roomInput.value;
+        socket.emit('joinRoom', currentRoom);
+      }
+    });
+
+    leaveBtn.addEventListener('click', () => {
+      if (currentRoom) {
+        socket.emit('leaveRoom', currentRoom);
+        currentRoom = null;
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value && currentRoom) {
+        socket.emit('chat message', { roomName: currentRoom, message: input.value });
+        input.value = '';
+      }
+    });
+
+    socket.on('chat message', (msg) => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      messages.appendChild(li);
+    });
+    */
+  </script>
+</body>
+</html>
